@@ -1,4 +1,4 @@
 package org.example.excursionespatagoniatrek.controller;
 
-public class MainController {
+public class InicioController {
 }

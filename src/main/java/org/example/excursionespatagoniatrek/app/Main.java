@@ -6,8 +6,6 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-import static jdk.xml.internal.SecuritySupport.getResource;
-
 public class Main extends Application {
 
     @Override
@@ -16,7 +14,6 @@ public class Main extends Application {
         Parent raiz = cargador.load();
 
         Scene escena = new Scene(raiz, 1000,640);
-        escena.getStylesheets().add(getResource("/css/estilos.css").toExternalForm());
 
         ventana.setTitle("Sistema de Gestion - Patagonia Trek");
         ventana.setScene(escena);
