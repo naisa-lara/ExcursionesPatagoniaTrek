@@ -114,9 +114,9 @@ public class ExcursionDAOImpl implements ExcursionDAO {
         ps.setString(1, e.getCodigoTipo());
         ps.setDate(2, Date.valueOf(e.getFechaSalida()));
         ps.setInt(3, e.getCantidadParticipantes());
-        ps.setString(4, e.getIdioma().name());
+        ps.setString(4, e.getIdiomaGuia().name());
         ps.setString(5, e.getEstado().name());
-        ps.setString(6, e.getResponsable().getDocumento());
+        ps.setString(6, e.getResponsable().getDocumentoIdentidad());
 
         ps.setNull(7, Types.INTEGER); //DIFICULTAD
         ps.setNull(8, Types.INTEGER); //DISTANCIA_KM
@@ -131,7 +131,7 @@ public class ExcursionDAOImpl implements ExcursionDAO {
         } else if (e instanceof Navegacion) {
             Navegacion n = (Navegacion) e;
             ps.setString(9, n.getEmbarcacion().name());
-            ps.setInt(10, n.getDuracionHoras().name());
+            ps.setInt(10, n.getCantidadHoras());
         } else if (e instanceof Cabalgata) {
             Cabalgata c = (Cabalgata) e;
             ps.setInt(10, c.getDuracionHoras());
@@ -142,27 +142,27 @@ public class ExcursionDAOImpl implements ExcursionDAO {
 
     private Excursion armarExcursion(ResultSet rs) throws SQLException {
         Responsable responsable = new Responsable(
-                rs.getString("documento_responsable"),
-                rs.getString("nombre_completo"),
-                rs.getString("pais"));
+                rs.getString("Documento_responsable"),
+                rs.getString("Nombre_completo"),
+                rs.getString("Pais"));
 
-        String id = rs.getString("id");
-        String tipo = rs.getString("tipo");
+        String id = rs.getString("Id");
+        String tipo = rs.getString("Tipo");
 
-        java.time.LocalDate fecha = rs.getDate("fecha_salida").toLocalDate();
-        int participantes = rs.getInt("participantes");
-
+        java.time.LocalDate fecha = rs.getDate("Fecha_salida").toLocalDate();
+        int participantes = rs.getInt("Participantes");
+        Estado estado = Estado.valueOf(rs.getString("Estado"));
         Idioma idioma = Idioma.valueOf(rs.getString("Idioma"));
 
         Excursion excursion;
         if(tipo.equals("TRK")) {
-            excursion = new Trekking(id, fecha, participantes, idioma, responsable, rs.getInt("dificultad"), rs.getInt("distancia_km"));
+            excursion = new Trekking(id, fecha, participantes, estado, idioma, responsable, rs.getInt("Dificultad"), rs.getInt("Distancia_km"));
         } else if(tipo.equals("NAV")) {
-            excursion = new Navegacion(id, fecha, participantes, idioma, responsable, Embarcacion.valueOf(rs.getString("embarcacion")), rs.getInt("duracion_horas"));
+            excursion = new Navegacion(id, fecha, participantes, estado, idioma, responsable, Embarcacion.valueOf(rs.getString("Embarcacion")), rs.getInt("Duracion_horas"));
         } else {
-            excursion = new Cabalgata(id, fecha, participantes, idioma, responsable, NivelJinete.valueOf(rs.getInt("Nivel_Jinete"), rs.getInt("duracion_horas"));
+            excursion = new Cabalgata(id, fecha, participantes, estado, idioma, responsable, NivelJinete.valueOf(rs.getString("Nivel_Jinete")), rs.getInt("Duracion_horas"));
         }
-        excursion.setEstado(Estado.valueOf(rs.getString("estado")));
+
         return excursion;
     }
 }

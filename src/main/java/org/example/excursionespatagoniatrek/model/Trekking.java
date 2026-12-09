@@ -1,15 +1,42 @@
 package org.example.excursionespatagoniatrek.model;
 
 import java.time.LocalDate;
+import java.util.List;
 
-public class Trekking extends Excursion{
+public class Trekking extends Excursion implements RequiereEquipamiento{
     private int dificultad;
     private int distanciaKm;
 
-    public Trekking(String id, LocalDate fechaSalida, int cantidadParticipantes, String idiomaGuia, Responsable responsable, int dificultad, int distanciaKm) {
-        super(id,fechaSalida,cantidadParticipantes, idiomaGuia,responsable);
+    public Trekking(String id,
+                    LocalDate fechaSalida,
+                    int cantidadParticipantes,
+                    Estado estado,
+                    Idioma idiomaGuia,
+                    Responsable responsable,
+                    int dificultad,
+                    int distanciaKm) {
+        super(id,fechaSalida,cantidadParticipantes, estado, idiomaGuia,responsable);
         this.dificultad = dificultad;
         this.distanciaKm = distanciaKm;
+    }
+
+    //Getters y setters
+
+    /**Distancia en kilometros*/
+    public int getDistanciaKm() {
+        return distanciaKm;
+    }
+    public void setDistanciaKm(int distanciaKm) {
+        this.distanciaKm = distanciaKm;
+    }
+
+    /**Nivel de dificultad*/
+    public int getDificultad() {
+        return dificultad;
+    }
+
+    public void setDificultad(int dificultad) {
+        this.dificultad = dificultad;
     }
 
     @Override
@@ -31,5 +58,10 @@ public class Trekking extends Excursion{
             total = total + 2000 * getCantidadParticipantes() * nivelParticipante;
         }
         return total;
+    }
+
+    @Override
+    public List<String> equipamientoObligatorio() {
+        return List.of("");
     }
 }
