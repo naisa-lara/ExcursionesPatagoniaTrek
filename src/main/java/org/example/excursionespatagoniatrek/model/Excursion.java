@@ -11,7 +11,7 @@ public abstract class Excursion {
     private Responsable responsable;
 
     //Constructor
-    private Excursion(String id, LocalDate fechaSalida, int cantidadParticipantes, String idiomaGuia, Responsable responsable){
+    protected Excursion(String id, LocalDate fechaSalida, int cantidadParticipantes, String idiomaGuia, Responsable responsable){
         validarId(id);
         this.id = id;
         setFechaSalida(fechaSalida);
