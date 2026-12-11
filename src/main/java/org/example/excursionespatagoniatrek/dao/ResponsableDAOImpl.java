@@ -20,6 +20,10 @@ public class ResponsableDAOImpl implements ResponsableDAO {
             ps.setString(2, r.getNombreCompleto());
             ps.setString(3, r.getPais());
             ps.executeUpdate();
+            int filas = ps.executeUpdate();
+            if (filas == 0){
+                throw new SQLException("Error al insertar responsable");
+            }
         } catch (SQLException e) {
             throw new AccesoDatosException("No se pudo guardar el responsable.", e);
         }
