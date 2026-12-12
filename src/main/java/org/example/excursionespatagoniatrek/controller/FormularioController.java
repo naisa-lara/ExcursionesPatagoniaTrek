@@ -19,7 +19,7 @@ public class FormularioController {
     private static final String CABALGATA = "Cabalgata";
 
     @FXML
-    private Label IblTitulo;
+    private Label iblTitulo;
     @FXML
     private ComboBox<String> cmbTipo;
     @FXML
@@ -66,7 +66,7 @@ public class FormularioController {
     private TextField txtPais;
 
     @FXML
-    private Label IblError;
+    private Label iblError;
     @FXML
     private Button btnGuardar;
     @FXML
@@ -78,8 +78,8 @@ public class FormularioController {
 
     @FXML
     private void initialize() {
-        spnParticipantes.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 12, 1));
-        spnDificultad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 5, 1));
+        spnParticipantes.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 12, 1));
+        spnDificultad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 5, 1));
         spnDistancia.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 40, 1));
         spnDuracionNav.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 8, 1));
         spnDuracionCab.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 6, 1));
@@ -103,7 +103,7 @@ public class FormularioController {
         gridCabalgata.setDisable(true);
 
         alCambiarModoResponsable();
-        IblError.setText("");
+        iblError.setText("");
     }
 
     public void setRepositorio(ExcursionRepositorio repositorio) {
@@ -111,13 +111,13 @@ public class FormularioController {
         try {
             cmbResponsable.getItems().setAll(repositorio.listarResponsable());
         } catch (AccesoDatosException e) {
-            IblError.setText("Error al obtener la lista de responsables");
+            iblError.setText("Error al obtener la lista de responsables");
         }
     }
 
     public void cargarParaEditar(Excursion e) {
         modoEditar = true;
-        IblTitulo.setText("Editar Excursion" + e.getId());
+        iblTitulo.setText("Editar Excursion" + e.getId());
 
         txtid.setText(e.getId());
         txtid.setDisable(true);
@@ -135,7 +135,7 @@ public class FormularioController {
             Navegacion n = (Navegacion) e;
             cmbTipo.setValue(NAVEGACION);
             cmbEmbarcacion.setValue(n.getEmbarcacion());
-            spnDuracionNav.getValueFactory().setValue(n.getDuracionHoras());
+            spnDuracionNav.getValueFactory().setValue(n.getCantidadHoras());
         } else if (e instanceof Cabalgata) {
             Cabalgata c = (Cabalgata) e;
             cmbTipo.setValue(CABALGATA);
@@ -143,11 +143,11 @@ public class FormularioController {
             spnDuracionCab.getValueFactory().setValue(c.getDuracionHoras());
         }
         cmbTipo.setDisable(true);
-        atualizarCamposPorTipo();
+        actualizarCamposPorTipo();
 
         cmbEstado.getItems().clear();
         cmbEstado.getItems().add(e.getEstado());
-        Estado estado = e.getEstado().siguiente();
+        Estado siguiente = e.getEstado().siguiente();
         if (siguiente != null) {
             cmbEstado.getItems().add(siguiente);
         }
@@ -174,7 +174,7 @@ public class FormularioController {
                 try {
                     txtid.setText(repositorio.sugerirId(codigo));
                 } catch (AccesoDatosException e) {
-                    IblError.setText(e,getMessage());
+                    iblError.setText(e.getMessage());
                 }
             }
         }
@@ -197,9 +197,11 @@ public class FormularioController {
     private void alCancelar() {
         cerrar();
     }
+
+
     @FXML
     private void alGuardar() {
-        IblError.setText("");
+        iblError.setText("");
         try {
             Excursion excursion = construirExcursion();
             boolean responsableNuevo = chkNuevoResponsable.isSelected();
@@ -208,10 +210,10 @@ public class FormularioController {
             } else {
                 repositorio.registrar(excursion, responsableNuevo);
             }
-            guardado = true;
+            modoGuardado = true;
             cerrar();
-        } catch (IllegalArgumentException | ReglaNegocioException e) {
-            IblError.setText("Error de base de Datos; " + e.getMessage());
+        } catch (IllegalArgumentException | ReglaNegocioException | AccesoDatosException e) {
+            iblError.setText(e.getMessage());
         }
     }
     private Excursion construirExcursion() {
@@ -227,18 +229,17 @@ public class FormularioController {
 
         Excursion excursion;
         if(TREKKING.equals(tipo)) {
-            excursion = new Trekking(id, fecha, participante, idioma, responsable, spnDificultad.getValue(), spnDistancia.getValue());
+            excursion = new Trekking(id, fecha, participante, cmbEstado.getValue(), idioma, responsable, spnDistancia.getValue(), spnDistancia.getValue());
         } else if(NAVEGACION.equals(tipo)) {
-            excursion = new Navegacion(id, fecha, participante, idioma, responsable, cmbEmbarcacion.getValue(), spnDuracionCab.getValue());
+            excursion = new Navegacion(id, fecha, participante, cmbEstado.getValue(), idioma, responsable, cmbEmbarcacion.getValue(), spnDuracionNav.getValue());
         } else {
-            excursion = new Cabalgata(id, fecha, participante, idioma, responsable, cmbNivel.getValue(), spnDuracionCab.getValue());
+            excursion = new Cabalgata(id, fecha, participante, cmbEstado.getValue(), idioma, responsable, cmbNivel.getValue(), spnDuracionCab.getValue());
         }
-        excursion.setEstado(cmbEstado.getValue());
         return excursion;
     }
     private Responsable leerResponsable() {
         if (chkNuevoResponsable.isSelected()) {
-            return Responsable(txtDocumento.getText(), txtNombre.getText(), txtPais.getText());
+            return new Responsable(txtDocumento.getText(), txtNombre.getText(), txtPais.getText());
         }
         Responsable elegido = cmbResponsable.getValue();
         if (elegido == null) {
@@ -249,11 +250,11 @@ public class FormularioController {
     private String codigoDelTipo() {
         String tipo = cmbTipo.getValue();
         if (TREKKING.equals(tipo)) {
-            return "TREKKING";
+            return "TRK";
         } else if (NAVEGACION.equals(tipo)) {
-            return "NAVEGACION";
+            return "NAV";
         } else if (CABALGATA.equals(tipo)) {
-            return "CABALGATA";
+            return "CAB";
         }
         return null;
     }
