@@ -4,66 +4,77 @@ import org.example.excursionespatagoniatrek.exception.AccesoDatosException;
 import org.example.excursionespatagoniatrek.conexion.ConexionBD;
 import org.example.excursionespatagoniatrek.model.*;
 
-import javax.xml.transform.Result;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ExcursionDAOImpl implements ExcursionDAO {
 
     private static final String SELECT_BASE =
-            "SELECT e.*, r.nombre_completo, r.pais "
-                    + "FROM excursion e JOIN responsable r ON r.documento = e.documento_responsable";
-
-    private static final String SQL_INSERT =
-            "INSERT INTO excursion (tipo, fecha_salida, participantes, idioma, estado, documento_responsable,"
-                    + "dificultad, distancia_km, embarcacion, duracion_horas, nivel_jinete, id)"
-                    + "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
-
-    private static final String SQL_UPDATE =
-            "UPDATE excursion SET tipo = ?, fecha_salida = ?, participantes = ?, idioma = ?, estado = ?,"
-                    + "documento_responsable = ?, dificultad = ?, distancia_km = ?, embarcacion = ?,"
-                    + "duracion_horas = ?, nivel_jinete = ? WHERE id = ?";
+            "SELECT e.id, e.fecha_salida, e.participantes, e.idioma, e.estado, e.documento_responsable, "
+                    + "r.nombre_completo, r.pais, "
+                    + "t.id AS trk_id, t.dificultad, t.distancia_km, "
+                    + "n.id AS nav_id, n.embarcacion, n.duracion_horas AS nav_horas, "
+                    + "c.id AS cab_id, c.nivel_jinete, c.duracion_horas AS cab_horas "
+                    + "FROM excursion e "
+                    + "JOIN responsable r ON r.documento = e.documento_responsable "
+                    + "LEFT JOIN trekking t ON t.id = e.id "
+                    + "LEFT JOIN navegacion n ON n.id = e.id "
+                    + "LEFT JOIN cabalgata c ON c.id = e.id ";
 
     @Override
     public void insertar(Excursion e) {
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(SQL_INSERT)) {
-            llenarParametros(ps, e);
-            ps.executeUpdate();
+        Connection con = null;
+        try {
+            con = ConexionBD.obtener();
+            con.setAutoCommit(false);
+            insertarBase(con, e);
+            insertarEspecifico(con, e);
+            con.commit();
         } catch (SQLException ex) {
-            throw new AccesoDatosException("No se pudo guardar la excursion", ex);
+            deshacer(con);
+            throw new AccesoDatosException("No se ha podido insertar el excursion", ex);
+        } finally {
+            ConexionBD.cerrar(con);
         }
     }
 
     @Override
     public void actualizar(Excursion e) {
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(SQL_UPDATE)) {
-            llenarParametros(ps, e);
-            ps.executeUpdate();
+        Connection con = null;
+        try {
+            con = ConexionBD.obtener();
+            con.setAutoCommit(false);
+            actualizarBase(con, e);
+            actualizarEspecifico(con, e);
+            con.commit();
         } catch (SQLException ex) {
-            throw new AccesoDatosException("No se pudo actualizar la excursion", ex);
+            deshacer(con);
+            throw new AccesoDatosException("No se pudo actualizar el excursion", ex);
+        } catch (AccesoDatosException ex) {
+            deshacer(con);
+            throw ex;
+        } finally {
+            ConexionBD.cerrar(con);
         }
-
     }
 
     @Override
     public void eliminar(String id) {
-        String sql = "DELETE FROM excursion WHERE id= ?";
+        String sql = "DELETE FROM excursion WHERE id=?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, id);
-            ps.executeUpdate();
+            verificarFilas(ps.executeUpdate(), "No se elimino la excursion " + id + ": no existe ");
         } catch (SQLException ex) {
-            throw new AccesoDatosException("No se pudo eliminar la excursion", ex);
+            throw new AccesoDatosException("No se pudo eliminar el excursion ", ex);
         }
-
     }
 
     @Override
     public Excursion buscarPorId(String id) {
-        String sql = SELECT_BASE + "WHERE e.id = ?";
+        String sql = SELECT_BASE + "WHERE e.id=?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, id);
@@ -80,7 +91,7 @@ public class ExcursionDAOImpl implements ExcursionDAO {
 
     @Override
     public boolean existe(String id) {
-        String sql = "SELECT 1 FROM excursion WHERE id = ?";
+        String sql = "SELECT * FROM excursion WHERE id=?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, id);
@@ -94,7 +105,7 @@ public class ExcursionDAOImpl implements ExcursionDAO {
 
     @Override
     public List<Excursion> listar() {
-        List<Excursion> lista = new ArrayList();
+        List<Excursion> lista = new ArrayList<>();
         String sql = SELECT_BASE + "ORDER BY e.id";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -103,66 +114,106 @@ public class ExcursionDAOImpl implements ExcursionDAO {
                 lista.add(armarExcursion(rs));
             }
         } catch (SQLException ex) {
-            throw new AccesoDatosException("No se pudo leer la lista de excursiones.", ex);
+            throw new AccesoDatosException("No se pudo leer la lista de las excursiones", ex);
         }
         return lista;
     }
 
-    private void llenarParametros(PreparedStatement ps, Excursion e)
-            throws SQLException {
+    private void insertarBase(Connection con, Excursion e) throws SQLException {
+        String sql = "INSERT INTO excursion (id, fecha_salida, participantes, idioma, estado, documento_responsable)"
+                + " VALUES (?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, e.getId());
+            ps.setDate(2, Date.valueOf(e.getFechaSalida()));
+            ps.setInt(3, e.getCantidadParticipantes());
+            ps.setString(4, e.getIdiomaGuia().name());
+            ps.setString(5, e.getEstado().name());
+            ps.setString(6, e.getResponsable().getDocumento());
+            verificarFilas(ps.executeUpdate(), "No se guardo la excursion" + e.getId() + ".");
+        }
+    }
 
-        ps.setString(1, e.getCodigoTipo());
-        ps.setDate(2, Date.valueOf(e.getFechaSalida()));
-        ps.setInt(3, e.getCantidadParticipantes());
-        ps.setString(4, e.getIdiomaGuia().name());
-        ps.setString(5, e.getEstado().name());
-        ps.setString(6, e.getResponsable().getDocumentoIdentidad());
+    private void deshacer(Connection con) {
+        if (con != null) {
+            try {
+                con.rollback();
+            } catch (SQLException e) {
+                System.out.println("No se pudo deshacer: " + e.getMessage());
+            }
+        }
+    }
 
-        ps.setNull(7, Types.INTEGER); //DIFICULTAD
-        ps.setNull(8, Types.INTEGER); //DISTANCIA_KM
-        ps.setNull(9, Types.VARCHAR); //EMBARCACION
-        ps.setNull(10, Types.INTEGER); //DURACION_HORAS
-        ps.setNull(11, Types.VARCHAR); //NIVEL_JINETE
+    private void verificarFilas(int filas, String mensaje) {
+        if (filas == 0) {
+            throw new AccesoDatosException(mensaje, null);
+        }
+    }
 
+    private void insertarEspecifico(Connection con, Excursion e) throws SQLException {
         if (e instanceof Trekking) {
             Trekking t = (Trekking) e;
-            ps.setInt(7, t.getDificultad());
-            ps.setInt(8, t.getDistanciaKm());
+            String sql = "INSERT INTO trekking (id, dificultad, distancia_km) VALUES (?, ?, ?)";
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, t.getId());
+                ps.setInt(2, t.getDificultad());
+                ps.setInt(3, t.getDistanciaKm());
+                verificarFilas(ps.executeUpdate(), "No se guardo el trekking " + t.getId() + ".");
+            }
         } else if (e instanceof Navegacion) {
             Navegacion n = (Navegacion) e;
-            ps.setString(9, n.getEmbarcacion().name());
-            ps.setInt(10, n.getCantidadHoras());
+            // tabla navegacion: id, embarcacion (n.getEmbarcacion().name()), duracion_horas (n.getCantidadHoras())
         } else if (e instanceof Cabalgata) {
             Cabalgata c = (Cabalgata) e;
-            ps.setInt(10, c.getDuracionHoras());
-            ps.setString(11, c.getNivelJinete().name());
+            // tabla cabalgata: id, nivel_jinete (c.getNivelJinete().name()), duracion_horas (c.getDuracionHoras())
         }
-        ps.setString(12, e.getId());
     }
-
     private Excursion armarExcursion(ResultSet rs) throws SQLException {
-        Responsable responsable = new Responsable(
-                rs.getString("Documento_responsable"),
-                rs.getString("Nombre_completo"),
-                rs.getString("Pais"));
+        Responsable r = new Responsable(rs.getString("documento_responsable"),
+                rs.getString("nombre_completo"), rs.getString("pais"));
+        String id = rs.getString("id");
+        LocalDate fecha = rs.getDate("fecha_salida").toLocalDate();
+        int participantes = rs.getInt("participantes");
+        Estado estado = Estado.valueOf(rs.getString("estado"));
+        Idioma idioma = Idioma.valueOf(rs.getString("idioma"));
 
-        String id = rs.getString("Id");
-        String tipo = rs.getString("Tipo");
-
-        java.time.LocalDate fecha = rs.getDate("Fecha_salida").toLocalDate();
-        int participantes = rs.getInt("Participantes");
-        Estado estado = Estado.valueOf(rs.getString("Estado"));
-        Idioma idioma = Idioma.valueOf(rs.getString("Idioma"));
-
-        Excursion excursion;
-        if(tipo.equals("TRK")) {
-            excursion = new Trekking(id, fecha, participantes, estado, idioma, responsable, rs.getInt("Dificultad"), rs.getInt("Distancia_km"));
-        } else if(tipo.equals("NAV")) {
-            excursion = new Navegacion(id, fecha, participantes, estado, idioma, responsable, Embarcacion.valueOf(rs.getString("Embarcacion")), rs.getInt("Duracion_horas"));
-        } else {
-            excursion = new Cabalgata(id, fecha, participantes, estado, idioma, responsable, NivelJinete.valueOf(rs.getString("Nivel_Jinete")), rs.getInt("Duracion_horas"));
+        if (rs.getString("trk_id") != null) {
+            return new Trekking(id, fecha, participantes, estado, idioma, r,
+                    rs.getInt("dificultad"), rs.getInt("distancia_km"));
         }
-
-        return excursion;
+        if (rs.getString("nav_id") != null) {
+            return new Navegacion(id, fecha, participantes, estado, idioma, r,
+                    Embarcacion.valueOf(rs.getString("embarcacion")), rs.getInt("nav_horas"));
+        }
+        return new Cabalgata(id, fecha, participantes, estado, idioma, r,
+                NivelJinete.valueOf(rs.getString("nivel_jinete")), rs.getInt("cab_horas"));
     }
+    private void actualizarBase(Connection con, Excursion e) throws SQLException {
+        String sql = "UPDATE excursion SET fecha_salida=?, participantes=?, idioma=?, estado=?, "
+                + "documento_responsable=? WHERE id=?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(e.getFechaSalida()));
+            ps.setInt(2, e.getCantidadParticipantes());
+            ps.setString(3, e.getIdiomaGuia().name());
+            ps.setString(4, e.getEstado().name());
+            ps.setString(5, e.getResponsable().getDocumento());
+            ps.setString(6, e.getId());
+            verificarFilas(ps.executeUpdate(), "No se actualizo la excursion " + e.getId() + ".");
+        }
+    }
+
+    private void actualizarEspecifico(Connection con, Excursion e) throws SQLException {
+        if (e instanceof Trekking) {
+            Trekking t = (Trekking) e;
+            String sql = "UPDATE trekking SET dificultad=?, distancia_km=? WHERE id=?";
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setInt(1, t.getDificultad());
+                ps.setInt(2, t.getDistanciaKm());
+                ps.setString(3, t.getId());
+                verificarFilas(ps.executeUpdate(), "No se actualizo el trekking " + t.getId() + ".");
+            }
+        } else if (e instanceof Navegacion) {
+        } else if (e instanceof Cabalgata) {
+        }
+    }
+
 }
