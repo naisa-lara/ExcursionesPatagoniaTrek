@@ -16,10 +16,9 @@ public class ResponsableDAOImpl implements ResponsableDAO {
         String sql = "INSERT INTO responsable (documento, nombre_completo, pais) VALUES (?,?,?)";
         try(Connection con = ConexionBD.obtener();
             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, r.getDocumentoIdentidad());
+            ps.setString(1, r.getDocumento());
             ps.setString(2, r.getNombreCompleto());
             ps.setString(3, r.getPais());
-            ps.executeUpdate();
             int filas = ps.executeUpdate();
             if (filas == 0){
                 throw new SQLException("Error al insertar responsable");
