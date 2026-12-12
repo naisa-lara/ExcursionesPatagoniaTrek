@@ -6,7 +6,7 @@ import org.example.excursionespatagoniatrek.model.Estado;
 import org.example.excursionespatagoniatrek.model.Excursion;
 
 public class InicioController {
-|
+
     @FXML
     private TextField txtBuscar;
     @FXML
