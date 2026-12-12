@@ -5,16 +5,29 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import org.example.excursionespatagoniatrek.controller.InicioController;
+import org.example.excursionespatagoniatrek.dao.ExcursionDAO;
+import org.example.excursionespatagoniatrek.dao.ExcursionDAOImpl;
+import org.example.excursionespatagoniatrek.dao.ResponsableDAO;
+import org.example.excursionespatagoniatrek.dao.ResponsableDAOImpl;
+import repositorio.ExcursionRepositorio;
 
 public class Main extends Application {
 
     @Override
     public void start(Stage ventana) throws Exception {
-        FXMLLoader cargador = new FXMLLoader(getClass().getResource("/vista/principal.fxnl"));
+        FXMLLoader cargador = new FXMLLoader(
+                getClass().getResource("/org/example/excursionespatagoniatrek/pagina_inicio.fxml"));
         Parent raiz = cargador.load();
 
-        Scene escena = new Scene(raiz, 1000,640);
+        ExcursionDAO excursionDAO = new ExcursionDAOImpl();
+        ResponsableDAO responsableDAO = new ResponsableDAOImpl();
+        ExcursionRepositorio repositorio = new ExcursionRepositorio(excursionDAO, responsableDAO);
 
+        InicioController controlador = cargador.getController();
+        controlador.setRepositorio(repositorio);
+
+        Scene escena = new Scene(raiz, 1000, 640);
         ventana.setTitle("Sistema de Gestion - Patagonia Trek");
         ventana.setScene(escena);
         ventana.setMinWidth(860);
@@ -25,3 +38,4 @@ public class Main extends Application {
         launch(args);
     }
 }
+
