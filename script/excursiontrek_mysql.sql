@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS responsable (
     CONSTRAINT pk_responsable PRIMARY KEY (documento)
 );
 
-CREATE TABLE IF NOT EXISTS excurcion(
+CREATE TABLE IF NOT EXISTS excursion(
     id                      VARCHAR(10) NOT NULL CONSTRAINT id_excursion_pk PRIMARY KEY,
     fecha_salida            DATE NOT NULL,
     participantes      INT NOT NULL,
