@@ -4,126 +4,117 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Spinner?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-
-<AnchorPane prefHeight="500.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.excursionespatagoniatrek.controller.FormularioController">
-   <children>
-      <Label layoutX="10.0" layoutY="10.0" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Hotel Brisa Marina — Registro de habitaciones">
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.excursionespatagoniatrek.controller.FormularioController">
+   <content>
+      <VBox spacing="12.0" styleClass="raiz">
          <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
          </padding>
-      </Label>
-      <HBox layoutX="10.0" layoutY="62.0" prefHeight="422.0" prefWidth="913.0" spacing="16">
          <children>
-            <VBox minWidth="300" prefWidth="300" spacing="10">
+            <Label fx:id="lblTitulo" styleClass="titulo" text="Nueva excursión" />
+
+            <Label styleClass="seccion" text="Datos generales" />
+            <GridPane hgap="10.0" vgap="8.0">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="130.0" />
+                  <ColumnConstraints hgrow="ALWAYS" />
+               </columnConstraints>
                <children>
-                  <Label style="-fx-font-weight: bold;" text="Datos de la habitación" />
-                  <GridPane hgap="10" vgap="8">
-                     <columnConstraints>
-                        <ColumnConstraints minWidth="96" />
-                        <ColumnConstraints hgrow="ALWAYS" />
-                     </columnConstraints>
-                     <children>
-                        <Label text="Tipo" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <ComboBox fx:id="cbTipo" maxWidth="Infinity" promptText="Seleccione" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Label text="Código" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <TextField fx:id="txtCodigo" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <Label text="Capacidad" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <TextField fx:id="txtCapacidad" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <Label text="Superficie (m²)" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                        <TextField fx:id="txtSuperficie" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                     </children>
-                     <rowConstraints>
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                     </rowConstraints>
-                  </GridPane>
-                  <Separator />
-                  <Label text="Datos de la suite" />
-                  <GridPane hgap="10" vgap="8">
-                     <columnConstraints>
-                        <ColumnConstraints minWidth="96" />
-                        <ColumnConstraints hgrow="ALWAYS" />
-                     </columnConstraints>
-                     <children>
-                        <Label text="Vista" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <TextField fx:id="txtVista" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                     </children>
-                     <rowConstraints>
-                        <RowConstraints />
-                     </rowConstraints>
-                  </GridPane>
-                  <CheckBox fx:id="chkAnticipada" text="Reserva anticipada" />
-                  <CheckBox fx:id="chkDesayuno" text="Desayuno incluido" />
-                  <Separator />
-                  <Label text="Datos de la habitación estándar" />
-                  <GridPane hgap="10" vgap="8">
-                     <columnConstraints>
-                        <ColumnConstraints minWidth="96" />
-                        <ColumnConstraints hgrow="ALWAYS" />
-                     </columnConstraints>
-                     <children>
-                        <Label text="Camas" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <TextField fx:id="txtCamas" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                     </children>
-                     <rowConstraints>
-                        <RowConstraints />
-                     </rowConstraints>
-                  </GridPane>
-                  <Separator />
-                  <HBox spacing="8">
-                     <children>
-                        <Button fx:id="btnRegistrar" defaultButton="true" onAction="#onRegistrar" prefWidth="130" text="Registrar" />
-                        <Button fx:id="btnCancelar" onAction="#onCancelar" text="Cancelar edición" />
-                     </children>
-                  </HBox>
+                  <Label text="Tipo" GridPane.rowIndex="0" />
+                  <ComboBox fx:id="cmbTipo" maxWidth="1.7976931348623157E308" onAction="#alCambiarTipo" promptText="Seleccione el tipo" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Label text="Código" GridPane.rowIndex="1" />
+                  <TextField fx:id="txtid" promptText="Se sugiere al elegir el tipo" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <Label text="Fecha de salida" GridPane.rowIndex="2" />
+                  <DatePicker fx:id="dpFecha" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Label text="Participantes (1 a 12)" GridPane.rowIndex="3" />
+                  <Spinner fx:id="spnParticipantes" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <Label text="Idioma del guía" GridPane.rowIndex="4" />
+                  <ComboBox fx:id="cmbIdioma" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <Label text="Estado" GridPane.rowIndex="5" />
+                  <ComboBox fx:id="cmbEstado" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="5" />
                </children>
-            </VBox>
-            <VBox spacing="8" HBox.hgrow="ALWAYS">
+            </GridPane>
+
+            <Label styleClass="seccion" text="Trekking" />
+            <GridPane fx:id="gridTrekking" hgap="10.0" vgap="8.0">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="130.0" />
+                  <ColumnConstraints hgrow="ALWAYS" />
+               </columnConstraints>
                <children>
-                  <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-                     <columns>
-                        <TableColumn fx:id="colId" prefWidth="40" text="ID" />
-                        <TableColumn fx:id="colTipo" prefWidth="80" text="Tipo" />
-                        <TableColumn fx:id="colCodigo" prefWidth="95" text="Código" />
-                        <TableColumn fx:id="colCapacidad" prefWidth="85" text="Capacidad" />
-                        <TableColumn fx:id="colSuperficie" prefWidth="125" text="Superficie (m²)" />
-                        <TableColumn fx:id="colCosto" prefWidth="130" text="Costo por noche" />
-                     </columns>
-                  </TableView>
-                  <HBox spacing="8">
-                     <children>
-                        <Button onAction="#onEditar" text="Editar" />
-                        <Button onAction="#onEliminar" text="Eliminar" />
-                     </children>
-                  </HBox>
+                  <Label text="Dificultad (1 a 5)" GridPane.rowIndex="0" />
+                  <Spinner fx:id="spnDificultad" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Label text="Distancia (km)" GridPane.rowIndex="1" />
+                  <Spinner fx:id="spnDistancia" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                </children>
-            </VBox>
+            </GridPane>
+
+            <Label styleClass="seccion" text="Navegación" />
+            <GridPane fx:id="gridNavegacion" hgap="10.0" vgap="8.0">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="130.0" />
+                  <ColumnConstraints hgrow="ALWAYS" />
+               </columnConstraints>
+               <children>
+                  <Label text="Embarcación" GridPane.rowIndex="0" />
+                  <ComboBox fx:id="cmbEmbarcacion" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Label text="Duración (1 a 8 h)" GridPane.rowIndex="1" />
+                  <Spinner fx:id="spnDuracionNav" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+               </children>
+            </GridPane>
+
+            <Label styleClass="seccion" text="Cabalgata" />
+            <GridPane fx:id="gridCabalgata" hgap="10.0" vgap="8.0">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="130.0" />
+                  <ColumnConstraints hgrow="ALWAYS" />
+               </columnConstraints>
+               <children>
+                  <Label text="Nivel del jinete" GridPane.rowIndex="0" />
+                  <ComboBox fx:id="cmbNivel" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Label text="Duración (1 a 6 h)" GridPane.rowIndex="1" />
+                  <Spinner fx:id="spnDuracionCab" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+               </children>
+            </GridPane>
+
+            <Label styleClass="seccion" text="Responsable" />
+            <CheckBox fx:id="chkNuevoResponsable" mnemonicParsing="false" onAction="#alCambiarModoResponsable" text="Registrar un responsable nuevo" />
+            <GridPane hgap="10.0" vgap="8.0">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="130.0" />
+                  <ColumnConstraints hgrow="ALWAYS" />
+               </columnConstraints>
+               <children>
+                  <Label text="Responsable existente" GridPane.rowIndex="0" />
+                  <ComboBox fx:id="cmbResponsable" maxWidth="1.7976931348623157E308" promptText="Elija de la lista" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Label text="Documento" GridPane.rowIndex="1" />
+                  <TextField fx:id="txtDocumento" promptText="RUT o pasaporte" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <Label text="Nombre completo" GridPane.rowIndex="2" />
+                  <TextField fx:id="txtNombre" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Label text="País" GridPane.rowIndex="3" />
+                  <TextField fx:id="txtPais" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+               </children>
+            </GridPane>
+
+            <Label fx:id="lblError" styleClass="error" wrapText="true" />
+
+            <HBox alignment="CENTER_RIGHT" spacing="8.0">
+               <children>
+                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#alCancelar" styleClass="boton-secundario" text="Cancelar" />
+                  <Button fx:id="btnGuardar" defaultButton="true" mnemonicParsing="false" onAction="#alGuardar" text="Guardar" />
+               </children>
+            </HBox>
          </children>
-         <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-         </padding>
-      </HBox>
-      <Label fx:id="lblMensaje" layoutX="10.0" layoutY="10.0" maxWidth="Infinity" minHeight="34" wrapText="true">
-         <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-         </padding>
-      </Label>
-   </children>
-   <padding>
-      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-   </padding>
-</AnchorPane>
+      </VBox>
+   </content>
+</ScrollPane>
