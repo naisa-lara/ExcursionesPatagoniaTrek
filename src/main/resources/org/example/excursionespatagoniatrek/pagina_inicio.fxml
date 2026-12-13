@@ -43,7 +43,10 @@
                     <columns>
                         <TableColumn fx:id="colId" minWidth="110.0" text="Identificador" />
                         <TableColumn fx:id="colTipo" minWidth="100.0" text="Tipo" />
+                        <TableColumn fx:id="colFechaSalida" minWidth="100.0" text="Fecha de salida" />
                         <TableColumn fx:id="colResponsable" minWidth="180.0" text="Responsable" />
+                        <TableColumn fx:id="colDocumento" minWidth="120.0" text="RUT o pasaporte" />
+                        <TableColumn fx:id="colPais" minWidth="100.0" text="País" />
                         <TableColumn fx:id="colEstado" minWidth="100.0" text="Estado" />
                         <TableColumn fx:id="colPrecio" minWidth="110.0" text="Precio total" />
                     </columns>
