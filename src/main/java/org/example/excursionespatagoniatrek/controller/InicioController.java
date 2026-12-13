@@ -1,5 +1,7 @@
 package org.example.excursionespatagoniatrek.controller;
 
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import org.example.excursionespatagoniatrek.exception.AccesoDatosException;
 import org.example.excursionespatagoniatrek.exception.ReglaNegocioException;
 import javafx.collections.FXCollections;
@@ -26,6 +28,7 @@ import repositorio.ExcursionRepositorio;
 import util.FormatoMoneda;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -40,7 +43,10 @@ public class InicioController {
     @FXML private TableView<Excursion> tablaExcursiones;
     @FXML private TableColumn<Excursion, String> colId;
     @FXML private TableColumn<Excursion, String> colTipo;
+    @FXML private TableColumn<Excursion, LocalDate> colFechaSalida;
     @FXML private TableColumn<Excursion, String> colResponsable;
+    @FXML private TableColumn<Excursion, String> colDocumento;
+    @FXML private TableColumn<Excursion, String> colPais;
     @FXML private TableColumn<Excursion, Estado> colEstado;
     @FXML private TableColumn<Excursion, Integer> colPrecio;
     @FXML private Button btnAgregar;
@@ -63,9 +69,17 @@ public class InicioController {
         // Cada columna sabe qué mostrar llamando al getter con ese nombre: "id" -> getId(), etc.
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-        colResponsable.setCellValueFactory(new PropertyValueFactory<>("nombreResponsable"));
+        colFechaSalida.setCellValueFactory(fila ->
+                new ReadOnlyObjectWrapper<>(fila.getValue().getFechaSalida()));
+        colResponsable.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(fila.getValue().getResponsable().getNombreCompleto()));
+        colDocumento.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(fila.getValue().getResponsable().getDocumento()));
+        colPais.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(fila.getValue().getResponsable().getPais()));
         colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
-        colPrecio.setCellValueFactory(new PropertyValueFactory<>("precioTotal"));
+        colPrecio.setCellValueFactory(fila ->
+                new ReadOnlyObjectWrapper<>(fila.getValue().calcularPrecioExcursion()));
 
         // El precio llega como número (88000) y lo mostramos como "$ 88.000".
         colPrecio.setCellFactory(columna -> new TableCell<Excursion, Integer>() {
@@ -173,7 +187,7 @@ public class InicioController {
     /** Abre el formulario en una ventana modal. Si excursion es null registra, si no, edita. */
     private void abrirFormulario(Excursion excursion) {
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("org/example/excursionespatagoniatrek/ventana_formulario.fxml"));
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/org/example/excursionespatagoniatrek/ventana_formulario.fxml"));
             Parent raiz = cargador.load();
 
             // Obtenemos el controlador del formulario y le pasamos lo que necesita.
