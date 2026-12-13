@@ -58,12 +58,12 @@ public class Navegacion extends Excursion{
         int precio;
         int precioPorParticipante;
         int extra;
-        if(getEmbarcacion().equals("Lancha")){
+        if (getEmbarcacion() == Embarcacion.LANCHA) {
             precio = 25000;
-        } else if(getEmbarcacion().equals("Catamarán")){
+        } else if (getEmbarcacion() == Embarcacion.CATAMARAN) {
             precio = 40000;
         } else {
-            throw new IllegalArgumentException("Debe seleccionar un tipo de embarcacion");
+            throw new IllegalArgumentException("Debe seleccionar un tipo de embarcación");
         }
 
         precioPorParticipante = precio * getCantidadParticipantes();
