@@ -1,6 +1,7 @@
 package org.example.excursionespatagoniatrek.model;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Cabalgata extends Excursion implements RequiereEquipamiento {
@@ -47,21 +48,31 @@ public class Cabalgata extends Excursion implements RequiereEquipamiento {
 
     @Override
     public String getCodigoTipo() {
-        return "";
+        return "CAB";
     }
 
     @Override
     public String getTipo() {
-        return "";
+        return "Cabalgata";
     }
 
     @Override
     public int calcularPrecioExcursion() {
-        return 0;
+        return 15000 * getCantidadParticipantes() * duracionHoras;
     }
 
     @Override
     public List<String> equipamientoObligatorio() {
-        return List.of();
+        List<String> equipo = new ArrayList<>();
+        equipo.add("Casco");
+        equipo.add("Botas con taco");
+        equipo.add("Pantalón largo");
+        if (nivelJinete == NivelJinete.PRINCIPIANTE) {
+            equipo.add("Guantes");
+        }
+        if (duracionHoras > 3) {
+            equipo.add("Agua y protector solar");
+        }
+        return equipo;
     }
 }

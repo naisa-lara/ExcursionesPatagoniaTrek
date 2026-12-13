@@ -20,6 +20,13 @@ public class Main extends Application {
                 getClass().getResource("/org/example/excursionespatagoniatrek/pagina_inicio.fxml"));
         Parent raiz = cargador.load();
 
+        Scene escena = new Scene(raiz, 1000, 640);
+        ventana.setTitle("Sistema de Gestion - Patagonia Trek");
+        ventana.setScene(escena);
+        ventana.setMinWidth(860);
+        ventana.setMinHeight(520);
+        ventana.show();
+
         ExcursionDAO excursionDAO = new ExcursionDAOImpl();
         ResponsableDAO responsableDAO = new ResponsableDAOImpl();
         ExcursionRepositorio repositorio = new ExcursionRepositorio(excursionDAO, responsableDAO);
@@ -27,12 +34,7 @@ public class Main extends Application {
         InicioController controlador = cargador.getController();
         controlador.setRepositorio(repositorio);
 
-        Scene escena = new Scene(raiz, 1000, 640);
-        ventana.setTitle("Sistema de Gestion - Patagonia Trek");
-        ventana.setScene(escena);
-        ventana.setMinWidth(860);
-        ventana.setMinHeight(520);
-        ventana.show();
+
     }
     public static void main(String[] args) {
         launch(args);

@@ -19,7 +19,7 @@ public class FormularioController {
     private static final String CABALGATA = "Cabalgata";
 
     @FXML
-    private Label iblTitulo;
+    private Label lblTitulo;
     @FXML
     private ComboBox<String> cmbTipo;
     @FXML
@@ -66,7 +66,7 @@ public class FormularioController {
     private TextField txtPais;
 
     @FXML
-    private Label iblError;
+    private Label lblError;
     @FXML
     private Button btnGuardar;
     @FXML
@@ -103,7 +103,7 @@ public class FormularioController {
         gridCabalgata.setDisable(true);
 
         alCambiarModoResponsable();
-        iblError.setText("");
+        lblError.setText("");
     }
 
     public void setRepositorio(ExcursionRepositorio repositorio) {
@@ -111,13 +111,13 @@ public class FormularioController {
         try {
             cmbResponsable.getItems().setAll(repositorio.listarResponsable());
         } catch (AccesoDatosException e) {
-            iblError.setText("Error al obtener la lista de responsables");
+            lblError.setText("Error al obtener la lista de responsables");
         }
     }
 
     public void cargarParaEditar(Excursion e) {
         modoEditar = true;
-        iblTitulo.setText("Editar Excursion" + e.getId());
+        lblTitulo.setText("Editar Excursion " + e.getId());
 
         txtid.setText(e.getId());
         txtid.setDisable(true);
@@ -162,7 +162,7 @@ public class FormularioController {
         }
     }
 
-    public boolean isModoGuardado() {
+    public boolean isGuardado() {
         return modoGuardado;
     }
     @FXML
@@ -174,7 +174,7 @@ public class FormularioController {
                 try {
                     txtid.setText(repositorio.sugerirId(codigo));
                 } catch (AccesoDatosException e) {
-                    iblError.setText(e.getMessage());
+                    lblError.setText(e.getMessage());
                 }
             }
         }
@@ -201,7 +201,7 @@ public class FormularioController {
 
     @FXML
     private void alGuardar() {
-        iblError.setText("");
+        lblError.setText("");
         try {
             Excursion excursion = construirExcursion();
             boolean responsableNuevo = chkNuevoResponsable.isSelected();
@@ -212,8 +212,10 @@ public class FormularioController {
             }
             modoGuardado = true;
             cerrar();
-        } catch (IllegalArgumentException | ReglaNegocioException | AccesoDatosException e) {
-            iblError.setText(e.getMessage());
+        } catch (IllegalArgumentException | ReglaNegocioException e) {
+            lblError.setText(e.getMessage());
+        } catch (AccesoDatosException e) {
+            lblError.setText("Error de base de datos: " + e.getLocalizedMessage());
         }
     }
     private Excursion construirExcursion() {
@@ -229,7 +231,7 @@ public class FormularioController {
 
         Excursion excursion;
         if(TREKKING.equals(tipo)) {
-            excursion = new Trekking(id, fecha, participante, cmbEstado.getValue(), idioma, responsable, spnDistancia.getValue(), spnDistancia.getValue());
+            excursion = new Trekking(id, fecha, participante, cmbEstado.getValue(), idioma, responsable, spnDificultad.getValue(), spnDistancia.getValue());
         } else if(NAVEGACION.equals(tipo)) {
             excursion = new Navegacion(id, fecha, participante, cmbEstado.getValue(), idioma, responsable, cmbEmbarcacion.getValue(), spnDuracionNav.getValue());
         } else {

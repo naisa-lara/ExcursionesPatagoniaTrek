@@ -1,6 +1,7 @@
 package org.example.excursionespatagoniatrek.model;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Trekking extends Excursion implements RequiereEquipamiento{
@@ -62,6 +63,17 @@ public class Trekking extends Excursion implements RequiereEquipamiento{
 
     @Override
     public List<String> equipamientoObligatorio() {
-        return List.of("");
+        List<String> equipo = new ArrayList<>();
+        equipo.add("Botas de trekking");
+        equipo.add("Chaqueta impermeable");
+        equipo.add("Mochila con 2 litros de agua");
+        if (dificultad >= 4) {
+            equipo.add("Bastones de trekking");
+            equipo.add("Polainas");
+        }
+        if (distanciaKm > 20) {
+            equipo.add("Comida energética");
+        }
+        return equipo;
     }
 }
