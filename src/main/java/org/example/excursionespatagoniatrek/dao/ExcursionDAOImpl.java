@@ -161,10 +161,22 @@ public class ExcursionDAOImpl implements ExcursionDAO {
             }
         } else if (e instanceof Navegacion) {
             Navegacion n = (Navegacion) e;
-            // tabla navegacion: id, embarcacion (n.getEmbarcacion().name()), duracion_horas (n.getCantidadHoras())
+            String sql = "INSERT INTO navegacion (id, embarcacion, duracion_horas) VALUES (?, ?, ?)";
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, n.getId());
+                ps.setString(2, n.getEmbarcacion().name());
+                ps.setInt(3, n.getCantidadHoras());
+                verificarFilas(ps.executeUpdate(), "No se guardó la navegación " + n.getId());
+            }
         } else if (e instanceof Cabalgata) {
             Cabalgata c = (Cabalgata) e;
-            // tabla cabalgata: id, nivel_jinete (c.getNivelJinete().name()), duracion_horas (c.getDuracionHoras())
+            String sql = "INSERT INTO cabalgata (id, nivel_jinete, duracion_horas) VALUES (?, ?, ?)";
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, c.getId());
+                ps.setString(2, c.getNivelJinete().name());
+                ps.setInt(3, c.getDuracionHoras());
+                verificarFilas(ps.executeUpdate(), "No se guardó la cabalgata " + c.getId());
+            }
         }
     }
     private Excursion armarExcursion(ResultSet rs) throws SQLException {
@@ -183,6 +195,10 @@ public class ExcursionDAOImpl implements ExcursionDAO {
         if (rs.getString("nav_id") != null) {
             return new Navegacion(id, fecha, participantes, estado, idioma, r,
                     Embarcacion.valueOf(rs.getString("embarcacion")), rs.getInt("nav_horas"));
+        }
+        if (rs.getString("cab_id") == null) {
+            throw new AccesoDatosException(
+                    "La excursión " + id + " no tiene sus datos de detalle en MySQL.", null);
         }
         return new Cabalgata(id, fecha, participantes, estado, idioma, r,
                 NivelJinete.valueOf(rs.getString("nivel_jinete")), rs.getInt("cab_horas"));
