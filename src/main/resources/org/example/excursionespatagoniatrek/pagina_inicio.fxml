@@ -6,47 +6,79 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox spacing="12.0" styleClass="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.excursionespatagoniatrek.controller.InicioController">
-   <padding>
-      <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
-   </padding>
-   <children>
-      <Label styleClass="titulo" text="Excursiones Patagonia Trek" />
-      <Label styleClass="subtitulo" text="Gestión de excursiones: trekking, navegación y cabalgata" />
+<!-- Vista principal. fx:controller conecta esta pantalla con su clase Java. -->
 
-      <HBox alignment="CENTER_LEFT" spacing="8.0">
-         <children>
-            <Label text="Buscar:" />
-            <TextField fx:id="txtBuscar" promptText="Código, responsable, documento o país" HBox.hgrow="ALWAYS" />
-         </children>
-      </HBox>
-
-      <TableView fx:id="tablaExcursiones" VBox.vgrow="ALWAYS">
-         <columns>
-            <TableColumn fx:id="colId" prefWidth="110.0" text="Código" />
-            <TableColumn fx:id="colTipo" prefWidth="130.0" text="Tipo" />
-            <TableColumn fx:id="colResponsable" prefWidth="220.0" text="Responsable" />
-            <TableColumn fx:id="colEstado" prefWidth="120.0" text="Estado" />
-            <TableColumn fx:id="colPrecio" prefWidth="120.0" text="Precio total (CLP)" />
-         </columns>
-         <columnResizePolicy>
-            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-         </columnResizePolicy>
-      </TableView>
-
-      <HBox alignment="CENTER_LEFT" spacing="8.0">
-         <children>
-            <Button fx:id="btnAgregar" mnemonicParsing="false" onAction="#alAgregar" text="Nueva excursión" />
-            <Button fx:id="btnEditar" mnemonicParsing="false" onAction="#alEditar" styleClass="boton-secundario" text="Editar" />
-            <Button fx:id="btnAvanzar" mnemonicParsing="false" onAction="#alAvanzarEstado" styleClass="boton-secundario" text="Avanzar estado" />
-            <Button fx:id="btnEliminar" mnemonicParsing="false" onAction="#alEliminar" styleClass="boton-peligro" text="Eliminar" />
-         </children>
-      </HBox>
-
-      <Label fx:id="lblEquipo" styleClass="equipo" wrapText="true" />
-      <Label fx:id="lblMensaje" styleClass="mensaje" wrapText="true" />
-   </children>
-</VBox>
+<BorderPane maxWidth="800.0" prefHeight="500.0" prefWidth="700.0" styleClass="fondo" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.excursionespatagoniatrek.controller.InicioController">
+    <top>
+        <VBox styleClass="encabezado">
+            <children>
+                <Label styleClass="titulo-app" text="Patagonia Trek">
+               <VBox.margin>
+                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+               </VBox.margin></Label>
+                <Label styleClass="subtitulo-app" text="Registro de excursiones guiadas · Puerto Natales">
+               <VBox.margin>
+                  <Insets bottom="10.0" left="10.0" right="10.0" />
+               </VBox.margin></Label>
+            </children>
+        </VBox>
+    </top>
+    <center>
+        <VBox styleClass="contenido">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <Label text="Buscar:">
+                     <HBox.margin>
+                        <Insets left="10.0" />
+                     </HBox.margin></Label>
+                        <TextField fx:id="txtBuscar" promptText="Escriba un identificador, nombre, documento o país del responsable..." HBox.hgrow="ALWAYS" />
+                    </children>
+                </HBox>
+                <TableView fx:id="tablaExcursiones" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" minWidth="110.0" text="Identificador" />
+                        <TableColumn fx:id="colTipo" minWidth="100.0" text="Tipo" />
+                        <TableColumn fx:id="colResponsable" minWidth="180.0" text="Responsable" />
+                        <TableColumn fx:id="colEstado" minWidth="100.0" text="Estado" />
+                        <TableColumn fx:id="colPrecio" minWidth="110.0" text="Precio total" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+               <VBox.margin>
+                  <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+               </VBox.margin>
+                </TableView>
+                <Label fx:id="lblEquipo" styleClass="detalle" wrapText="true" />
+            </children>
+        </VBox>
+    </center>
+    <bottom>
+        <HBox styleClass="barra-botones">
+            <children>
+                <Button fx:id="btnAgregar" onAction="#alAgregar" text="Agregar">
+               <HBox.margin>
+                  <Insets bottom="12.0" left="12.0" right="12.0" top="8.0" />
+               </HBox.margin></Button>
+                <Button fx:id="btnEditar" onAction="#alEditar" styleClass="boton-acento" text="Editar">
+               <HBox.margin>
+                  <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+               </HBox.margin></Button>
+                <Button fx:id="btnAvanzar" onAction="#alAvanzarEstado" styleClass="boton-acento" text="Avanzar estado">
+               <HBox.margin>
+                  <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+               </HBox.margin></Button>
+                <Button fx:id="btnEliminar" onAction="#alEliminar" styleClass="boton-peligro" text="Eliminar">
+               <HBox.margin>
+                  <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+               </HBox.margin></Button>
+                <Label fx:id="lblMensaje" styleClass="mensaje" wrapText="true" />
+            </children>
+        </HBox>
+    </bottom>
+</BorderPane>

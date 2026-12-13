@@ -1,0 +1,193 @@
+/* =====================================================================
+   Tema Patagonia Trek (requisito I1): diseño simple, colores de naturaleza
+   patagónica: verde bosque, azul glaciar, tierra y blanco nieve.
+   ===================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 14px;
+    /* Paleta como "variables" para reutilizar */
+    -color-bosque: #2F5D50;      /* verde bosque: color principal */
+    -color-bosque-oscuro: #1F4036;
+    -color-glaciar: #3A7CA5;     /* azul glaciar: acento */
+    -color-tierra: #B5523B;      /* terracota: acciones peligrosas */
+    -color-nieve: #F4F1EA;       /* fondo cálido */
+    -color-roca: #263238;        /* texto */
+}
+
+.fondo {
+    -fx-background-color: -color-nieve;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+    -fx-background-color: linear-gradient(to right,-color-bosque-oscuro,-color-bosque);
+    -fx-padding: 14 24 14 24;
+    -fx-spacing: 2;
+}
+
+.titulo-app {
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.subtitulo-app {
+    -fx-text-fill: #CFE3DA;
+    -fx-font-size: 13px;
+}
+
+.contenido {
+    -fx-padding: 16 24 8 24;
+    -fx-spacing: 10;
+}
+
+Label {
+    -fx-text-fill: -color-roca;
+}
+
+.detalle {
+    -fx-text-fill: -color-bosque-oscuro;
+    -fx-font-style: italic;
+}
+
+/* ---------- Campos de texto, combos, fechas ---------- */
+.text-field, .combo-box, .date-picker, .spinner {
+    -fx-background-color: white;
+    -fx-border-color: #B9C4BF;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.text-field:focused, .combo-box:focused, .date-picker:focused, .spinner:focused {
+    -fx-border-color: -color-glaciar;
+}
+
+.text-field:disabled, .combo-box:disabled, .date-picker:disabled, .spinner:disabled {
+    -fx-opacity: 0.55;
+}
+
+/* ---------- Tabla ---------- */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #B9C4BF;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -color-bosque;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: -color-bosque;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #A9CCE3;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: -color-roca;
+}
+
+/* ---------- Botones ---------- */
+.barra-botones {
+    -fx-padding: 10 24 16 24;
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.button {
+    -fx-background-color: -color-bosque;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 7 16 7 16;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -color-bosque-oscuro;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.boton-acento {
+    -fx-background-color: -color-glaciar;
+}
+
+.boton-acento:hover {
+    -fx-background-color: #2C6486;
+}
+
+.boton-peligro {
+    -fx-background-color: -color-tierra;
+}
+
+.boton-peligro:hover {
+    -fx-background-color: #8F3F2D;
+}
+
+.boton-neutro {
+    -fx-background-color: #6B7B75;
+}
+
+/* ---------- Formulario ---------- */
+.formulario {
+    -fx-background-color: -color-nieve;
+    -fx-padding: 16 20 16 20;
+    -fx-spacing: 12;
+}
+
+.titulo-formulario {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-bosque-oscuro;
+}
+
+.seccion {
+    -fx-background-color: white;
+    -fx-border-color: #D5DDD9;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10 14 12 14;
+}
+
+.titulo-seccion {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-glaciar;
+}
+
+.error {
+    -fx-text-fill: -color-tierra;
+    -fx-font-weight: bold;
+}
+
+.mensaje {
+    -fx-text-fill: -color-bosque-oscuro;
+}
+
+/* ---------- Alertas ---------- */
+.dialog-pane {
+    -fx-background-color: -color-nieve;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: -color-bosque;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: white;
+}
+
+/* ---------- Ventana del formulario (ScrollPane) ---------- */
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: -color-nieve;
+}

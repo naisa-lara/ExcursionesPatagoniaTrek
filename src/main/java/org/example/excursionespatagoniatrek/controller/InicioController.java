@@ -83,8 +83,7 @@ public class InicioController {
         tablaExcursiones.setItems(visibles);   // la tabla queda respaldada por la ObservableList
 
         // Cuando cambia la fila seleccionada, actualizamos botones y el detalle de equipamiento.
-        tablaExcursiones.getSelectionModel().selectedItemProperty()
-                .addListener((observable, anterior, actual) -> alCambiarSeleccion());
+        tablaExcursiones.getSelectionModel().selectedItemProperty().addListener((observable, anterior, actual) -> alCambiarSeleccion());
 
         // Búsqueda en tiempo real: cada vez que cambia el texto se vuelve a filtrar (sin botón).
         txtBuscar.textProperty().addListener((observable, anterior, actual) -> filtrar());
@@ -174,7 +173,7 @@ public class InicioController {
     /** Abre el formulario en una ventana modal. Si excursion es null registra, si no, edita. */
     private void abrirFormulario(Excursion excursion) {
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/vista/formulario.fxml"));
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource("org/example/excursionespatagoniatrek/ventana_formulario.fxml"));
             Parent raiz = cargador.load();
 
             // Obtenemos el controlador del formulario y le pasamos lo que necesita.
